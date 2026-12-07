@@ -1,4 +1,5 @@
-# spotui
+
+
 
 A Spotify clone for Android, built with Jetpack Compose.
 

@@ -1,10 +1,5 @@
 
 
-
-A Spotify clone for Android, built with Jetpack Compose.
-
-It connects to your real Spotify account and mirrors the Spotify experience:
-
 - 🎵 **Playlists** — browse, play, add/remove tracks, create new playlists, all synced with your Spotify account
 - 📝 **Lyrics** — Spotify's own synced lyrics, with a live preview on the player and a full-screen view
 - 📻 **Spotify recommendations** — the queue continues with Spotify's real track radio (autoplay), so "up next" matches what open.spotify.com would play

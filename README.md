@@ -114,6 +114,6 @@ HUMBLE MUSIC is an independent third-party project. It is not affiliated with, e
 Designed and developed by **HUMBLE STUDIO**.
 
 <div align="center">
-  <img src="public/assets/humble-mark.png" alt="HUMBLE mark" width="56" />
+  <img src="app-screens/main logo.png" alt="HUMBLE mark" width="56" />
   <p><strong>HUMBLE MUSIC</strong><br /><sub>Made for the love of music.</sub></p>
 </div>

@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="public/logo.png" alt="HUMBLE MUSIC logo" width="132" />
+  <img src="app-screens/favicon.png" alt="HUMBLE MUSIC logo" width="132" />
 
   <h1>HUMBLE MUSIC</h1>
 

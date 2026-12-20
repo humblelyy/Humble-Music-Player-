@@ -44,19 +44,19 @@ The screenshots below are matched to the actual screens in the project.
 <div align="center">
 
   <h3>Home</h3>
-  <img src="public/assets/app-screens/home.jpeg" alt="HUMBLE MUSIC Home screen showing playlists and daily mixes" width="230" />
+  <img src="app-screens/home.jpeg" alt="HUMBLE MUSIC Home screen showing playlists and daily mixes" width="230" />
 
   <h3>Search</h3>
-  <img src="public/assets/app-screens/library.jpeg" alt="HUMBLE MUSIC Search screen with music and genre categories" width="230" />
+  <img src="app-screens/library.jpeg" alt="HUMBLE MUSIC Search screen with music and genre categories" width="230" />
 
   <h3>Your Library</h3>
-  <img src="public/assets/app-screens/artist-page.jpeg" alt="HUMBLE MUSIC Your Library screen" width="230" />
+  <img src="app-screens/artist-page.jpeg" alt="HUMBLE MUSIC Your Library screen" width="230" />
 
   <h3>Artist Page</h3>
-  <img src="public/assets/app-screens/search.jpeg" alt="HUMBLE MUSIC Eminem artist page" width="230" />
+  <img src="app-screens/search.jpeg" alt="HUMBLE MUSIC Eminem artist page" width="230" />
 
   <h3>Now Playing</h3>
-  <img src="public/assets/app-screens/now-playing.jpeg" alt="HUMBLE MUSIC Now Playing screen" width="230" />
+  <img src="app-screens/now-playing.jpeg" alt="HUMBLE MUSIC Now Playing screen" width="230" />
 
 </div>
 

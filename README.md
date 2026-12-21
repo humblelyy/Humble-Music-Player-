@@ -5,7 +5,8 @@
   <h1>HUMBLE MUSIC</h1>
 
   <p><strong>Your music. Your space.</strong></p>
-  <p>An Android music experience by HUMBLE STUDIO.</p>
+  <p>An Android music experience by 
+    HUMBLE STUDIO.</p>
 
   <p>
     <a href="https://humblemusic.vercel.app/">Official Website</a> ·

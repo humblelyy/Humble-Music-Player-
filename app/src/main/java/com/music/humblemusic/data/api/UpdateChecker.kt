@@ -1,3 +1,4 @@
+
 package com.music.humblemusic.data.api
 
 import android.content.Context
@@ -9,12 +10,14 @@ import java.util.concurrent.TimeUnit
 /**
  * Checks only the official HUMBLE MUSIC GitHub repository.
  *
- * A release is eligible only when GitHub marks it as published (the /latest
- * endpoint excludes drafts and prereleases) and it contains an APK asset.
- * The app opens the HUMBLE MUSIC website for the actual download/install flow.
+ * A release is eligible only when GitHub marks it as published and
+ * it contains an uploaded APK asset.
  */
 object UpdateChecker {
-    const val DOWNLOAD_PAGE = "https://humblemusic.vercel.app/download"
+
+    const val DOWNLOAD_PAGE =
+        "https://humblemusic.vercel.app/download"
+
     const val RELEASES_API =
         "https://api.github.com/repos/humblelyy/Humble-Music-Player-/releases/latest"
 
@@ -40,22 +43,84 @@ object UpdateChecker {
     )
 
     /**
-     * Call from Dispatchers.IO. Returns null when there is no newer official
-     * release, no APK attached, or the network/API is unavailable.
+     * Compares version numbers numerically.
+     * Returns true when latest is newer than current.
      */
-    fun check(context: Context, current: String, force: Boolean = false): Update? {
+    fun isNewer(latest: String, current: String): Boolean {
+        val latestVersion = latest.trim()
+            .removePrefix("v")
+            .removePrefix("V")
+
+        val currentVersion = current.trim()
+            .removePrefix("v")
+            .removePrefix("V")
+
+        if (latestVersion.isBlank() || currentVersion.isBlank()) {
+            return false
+        }
+
+        val latestParts = latestVersion.substringBefore("-").split(".")
+        val currentParts = currentVersion.substringBefore("-").split(".")
+
+        if (
+            latestParts.any { it.toIntOrNull() == null } ||
+            currentParts.any { it.toIntOrNull() == null }
+        ) {
+            return false
+        }
+
+        return compareVersions(latestVersion, currentVersion) > 0
+    }
+
+    private fun compareVersions(left: String, right: String): Int {
+        val a = left.substringBefore("-").split(".").map { it.toInt() }
+        val b = right.substringBefore("-").split(".").map { it.toInt() }
+
+        for (i in 0 until maxOf(a.size, b.size)) {
+            val av = a.getOrElse(i) { 0 }
+            val bv = b.getOrElse(i) { 0 }
+
+            if (av != bv) return av.compareTo(bv)
+        }
+
+        val aPre = left.contains("-")
+        val bPre = right.contains("-")
+
+        return when {
+            aPre == bPre -> 0
+            aPre -> -1
+            else -> 1
+        }
+    }
+
+    /**
+     * Call from Dispatchers.IO.
+     * Returns null when no newer eligible release is available.
+     */
+    fun check(
+        context: Context,
+        current: String,
+        force: Boolean = false
+    ): Update? {
+
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
         val lastCheck = prefs.getLong(KEY_LAST_CHECK, 0L)
+
         if (!force && now - lastCheck < CHECK_INTERVAL_MS) {
             val cachedVersion = prefs.getString(KEY_CACHED_VERSION, null)
-            if (!cachedVersion.isNullOrBlank() && compareVersions(cachedVersion, current) > 0) {
+
+            if (
+                !cachedVersion.isNullOrBlank() &&
+                isNewer(cachedVersion, current)
+            ) {
                 return Update(
                     version = cachedVersion,
                     url = DOWNLOAD_PAGE,
                     releaseNotes = prefs.getString(KEY_CACHED_NOTES, "").orEmpty()
                 )
             }
+
             return null
         }
 
@@ -69,47 +134,71 @@ object UpdateChecker {
 
         return try {
             client.newCall(request).execute().use { response ->
-                prefs.edit().putLong(KEY_LAST_CHECK, now).apply()
+
+                prefs.edit()
+                    .putLong(KEY_LAST_CHECK, now)
+                    .apply()
+
                 if (!response.isSuccessful) {
-                    prefs.edit().remove(KEY_CACHED_VERSION).remove(KEY_CACHED_NOTES).apply()
+                    prefs.edit()
+                        .remove(KEY_CACHED_VERSION)
+                        .remove(KEY_CACHED_NOTES)
+                        .apply()
                     return null
                 }
 
                 val body = response.body?.string() ?: return null
                 val release = JSONObject(body)
-                if (release.optBoolean("draft", true) || release.optBoolean("prerelease", true)) {
-                    prefs.edit().remove(KEY_CACHED_VERSION).remove(KEY_CACHED_NOTES).apply()
+
+                if (
+                    release.optBoolean("draft", true) ||
+                    release.optBoolean("prerelease", true)
+                ) {
+                    prefs.edit()
+                        .remove(KEY_CACHED_VERSION)
+                        .remove(KEY_CACHED_NOTES)
+                        .apply()
                     return null
                 }
 
                 val tag = release.optString("tag_name").trim()
                 val latestVersion = tag.removePrefix("v").removePrefix("V")
-                if (latestVersion.isBlank() || compareVersions(latestVersion, current) <= 0) {
-                    prefs.edit().remove(KEY_CACHED_VERSION).remove(KEY_CACHED_NOTES).apply()
+
+                if (
+                    latestVersion.isBlank() ||
+                    !isNewer(latestVersion, current)
+                ) {
+                    prefs.edit()
+                        .remove(KEY_CACHED_VERSION)
+                        .remove(KEY_CACHED_NOTES)
+                        .apply()
                     return null
                 }
 
-                // Do not announce a release until its APK has actually been uploaded.
-                val assets = release.optJSONArray("assets")
-                if (assets == null) {
-                    prefs.edit().remove(KEY_CACHED_VERSION).remove(KEY_CACHED_NOTES).apply()
-                    return null
-                }
+                val assets = release.optJSONArray("assets") ?: return null
+
                 val hasApk = (0 until assets.length()).any { index ->
                     val asset = assets.optJSONObject(index) ?: return@any false
+
                     asset.optString("name").endsWith(".apk", ignoreCase = true) &&
-                        asset.optString("state") == "uploaded"
+                            asset.optString("state") == "uploaded"
                 }
+
                 if (!hasApk) {
-                    prefs.edit().remove(KEY_CACHED_VERSION).remove(KEY_CACHED_NOTES).apply()
+                    prefs.edit()
+                        .remove(KEY_CACHED_VERSION)
+                        .remove(KEY_CACHED_NOTES)
+                        .apply()
                     return null
                 }
 
                 val notes = release.optString("body").trim()
+
                 prefs.edit()
                     .putString(KEY_CACHED_VERSION, latestVersion)
                     .putString(KEY_CACHED_NOTES, notes)
                     .apply()
+
                 Update(
                     version = latestVersion,
                     url = DOWNLOAD_PAGE,
@@ -124,6 +213,7 @@ object UpdateChecker {
     fun shouldPrompt(context: Context, update: Update): Boolean {
         val skipped = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_SKIPPED_VERSION, null)
+
         return skipped != update.version
     }
 
@@ -139,23 +229,5 @@ object UpdateChecker {
             .edit()
             .remove(KEY_SKIPPED_VERSION)
             .apply()
-    }
-
-    private fun compareVersions(left: String, right: String): Int {
-        val a = left.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
-        val b = right.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
-        for (i in 0 until maxOf(a.size, b.size)) {
-            val av = a.getOrElse(i) { 0 }
-            val bv = b.getOrElse(i) { 0 }
-            if (av != bv) return av.compareTo(bv)
-        }
-        // Stable releases sort above prereleases with the same numeric version.
-        val aPre = left.contains('-')
-        val bPre = right.contains('-')
-        return when {
-            aPre == bPre -> 0
-            aPre -> -1
-            else -> 1
-        }
     }
 }

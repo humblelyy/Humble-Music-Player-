@@ -29,7 +29,9 @@
 
 ## Features
 
-- Connect to supported music services.
+- Spotify Login
+- No Ads While Playing Songs ( On a free Spotify Account )
+- Lossless Support 
 - Browse music, artists, albums and genres.
 - Access your library and playlists.
 - View artist pages and popular tracks.

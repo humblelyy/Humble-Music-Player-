@@ -1,0 +1,19 @@
+ .idea/discord.xml                                  |   2 [32m+[m[31m-[m
+ .idea/gradle.xml                                   |  11 [32m+[m[31m-[m
+ .idea/misc.xml                                     |   2 [32m+[m[31m-[m
+ KARAOKE-SMOOTHNESS-FIX.md                          |   7 [32m+[m
+ LYRICS-PREVIEW-NOTES.md                            |  15 [32m++[m
+ README.md                                          |   6 [32m+[m[31m-[m
+ V2.0.1-CHANGELOG.md                                |  29 [32m++++[m
+ V2.0.2-CHANGELOG.md                                |  13 [32m++[m
+ app/build.gradle.kts                               |  14 [32m+[m[31m-[m
+ app/libs/discord_partner_sdk.aar                   | Bin [31m0[m -> [32m30196368[m bytes
+ app/src/main/AndroidManifest.xml                   |   7 [32m+[m
+ app/src/main/cpp/CMakeLists.txt                    |  15 [32m++[m
+ app/src/main/cpp/discord_presence.cpp              | 111 [32m++++++++++++++[m
+ .../java/com/music/humblemusic/MainActivity.kt     |   2 [32m+[m
+ .../com/music/humblemusic/di/CurrentSongState.kt   |  15 [32m++[m
+ .../music/humblemusic/discord/DiscordPresence.kt   | 120 [32m+++++++++++++++[m
+ .../music/humblemusic/ui/screens/LyricsScreen.kt   | 163 [32m+++++++++++++++[m[31m------[m
+ .../music/humblemusic/ui/screens/PlayerScreen.kt   |  40 [32m++[m[31m---[m
+ 18 files changed, 495 insertions(+), 77 deletions(-)

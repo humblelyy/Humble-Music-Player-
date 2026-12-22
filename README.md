@@ -57,7 +57,7 @@ The screenshots below are matched to the actual screens in the project.
   <img src="app-screens/search.jpeg" alt="HUMBLE MUSIC Eminem artist page" width="230" />
 
   <h3>Now Playing</h3>
-  <img src="app-screens/now-playing.jpeg" alt="HUMBLE MUSIC Now Playing screen" width="230" />
+  <img src="app-screens/now-playing.png" alt="HUMBLE MUSIC Now Playing screen" width="230" />
 
 </div>
 
